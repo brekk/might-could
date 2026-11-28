@@ -1,5 +1,4 @@
 import Might from "might"
-import Be from "might/Be"
 import Study from "study"
 import Whim from "whim"
 import Failure from "whim/Failure"
@@ -11,11 +10,11 @@ import MC from "@/MightCould"
 Study.report(
   (_) => Might.run(
     do {
-      b <- Be.might(0)
-      w = MC.fromMight(Be.changeDrop((n) => n + 1, b))
-      before <- Be.grab(b)
+      b <- Might.mightBe(0)
+      w = MC.fromMight(Might.changeDrop((n) => n + 1, b))
+      before <- Might.grab(b)
       _ <- MC.fulfillM((_) => Might.mighty({}), (_) => Might.mighty({}), w)
-      after <- Be.grab(b)
+      after <- Might.grab(b)
       return Might.mighty(#[before, after])
     },
   ),
@@ -25,13 +24,13 @@ Study.report(
 Study.report(
   (_) => Might.run(
     do {
-      b <- Be.might(0)
+      b <- Might.mightBe(0)
       _ <- MC.fulfillM(
-        (_) => Be.changeDrop((n) => n + 1, b),
+        (_) => Might.changeDrop((n) => n + 1, b),
         (_) => Might.mighty({}),
         Whim.bad(Failure.Quitter(1)),
       )
-      return Be.grab(b)
+      return Might.grab(b)
     },
   ),
   "fulfillM routes failures to the bad path",

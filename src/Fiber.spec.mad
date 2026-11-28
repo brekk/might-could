@@ -1,10 +1,11 @@
+import type { Be, Might } from "might"
 import type { Whim } from "whim"
 import type { Failure } from "whim/Failure"
 
 import { Wish } from "Wish"
 
 import Might from "might"
-import Be from "might/Be"
+import { Be } from "might"
 import Study from "study"
 import Whim from "whim"
 import Failure from "whim/Failure"
@@ -18,11 +19,11 @@ import MC from "@/MightCould"
 Study.report(
   (_) => Might.run(
     do {
-      n <- Be.might(0)
-      fib <- Fiber.fork(MC.fromMight(Be.changeDrop((c) => c + 1, n)))
+      n <- Might.mightBe(0)
+      fib <- Fiber.fork(MC.fromMight(Might.changeDrop((c) => c + 1, n)))
       _ <- MC.fulfillM((_) => Might.mighty({}), (_) => Might.mighty({}), Fiber.join(fib))
       _ <- MC.fulfillM((_) => Might.mighty({}), (_) => Might.mighty({}), Fiber.join(fib))
-      return Be.grab(n)
+      return Might.grab(n)
     },
   ),
   "fork runs once; join is memoized",
@@ -32,12 +33,12 @@ Study.report(
 Study.report(
   (_) => Might.run(
     do {
-      cancels <- Be.might(0)
-      failed <- Be.might(0)
+      cancels <- Might.mightBe(0)
+      failed <- Might.mightBe(0)
       never = Whim.Whim(
         Wish(
           (_, _) => (_) => {
-            Might.run(Be.changeDrop((c) => c + 1, cancels))
+            Might.run(Might.changeDrop((c) => c + 1, cancels))
             return {}
           },
         ),
@@ -46,12 +47,12 @@ Study.report(
       _ <- Fiber.kill(fib)
       _ <- Fiber.kill(fib)
       _ <- MC.fulfillM(
-        (_) => Be.changeDrop((c) => c + 1, failed),
+        (_) => Might.changeDrop((c) => c + 1, failed),
         (_) => Might.mighty({}),
         Fiber.join(fib),
       )
-      c <- Be.grab(cancels)
-      f <- Be.grab(failed)
+      c <- Might.grab(cancels)
+      f <- Might.grab(failed)
       return Might.mighty(#[c, f])
     },
   ),
@@ -70,7 +71,7 @@ controllable :: Be (Maybe #[Failure -> {}, a -> {}]) -> Whim a
 controllable = (slot) => Whim.Whim(
   Wish(
     (bad, good) => {
-      Might.run(Be.changeDrop((_) => Just(#[bad, good]), slot))
+      Might.run(Might.changeDrop((_) => Just(#[bad, good]), slot))
       return (_) => {
         return {}
       }
@@ -80,7 +81,7 @@ controllable = (slot) => Whim.Whim(
 succeedWith :: Be (Maybe #[Failure -> {}, a -> {}]) -> a -> Might {}
 succeedWith = (slot, a) => Might.Might(
   () => {
-    where(Might.run(Be.grab(slot))) {
+    where(Might.run(Might.grab(slot))) {
       Just(#[_, good]) =>
         good(a)
 
@@ -93,7 +94,7 @@ succeedWith = (slot, a) => Might.Might(
 failWith :: Be (Maybe #[Failure -> {}, a -> {}]) -> Failure -> Might {}
 failWith = (slot, f) => Might.Might(
   () => {
-    where(Might.run(Be.grab(slot))) {
+    where(Might.run(Might.grab(slot))) {
       Just(#[bad, _]) =>
         bad(f)
 
@@ -107,17 +108,17 @@ failWith = (slot, f) => Might.Might(
 Study.report(
   (_) => Might.run(
     do {
-      slot <- Be.might(Nothing)
-      got <- Be.might(0)
+      slot <- Might.mightBe(Nothing)
+      got <- Might.mightBe(0)
       fib <- Fiber.fork(controllable(slot))
       _ <- MC.fulfillM(
         (_) => Might.mighty({}),
-        (n) => Be.changeDrop((_) => n, got),
+        (n) => Might.changeDrop((_) => n, got),
         Fiber.join(fib),
       )
-      before <- Be.grab(got)
+      before <- Might.grab(got)
       _ <- succeedWith(slot, 7)
-      after <- Be.grab(got)
+      after <- Might.grab(got)
       return Might.mighty(#[before, after])
     },
   ),
@@ -128,17 +129,17 @@ Study.report(
 Study.report(
   (_) => Might.run(
     do {
-      slot <- Be.might(Nothing)
-      bads <- Be.might(0)
-      goods <- Be.might(0)
+      slot <- Might.mightBe(Nothing)
+      bads <- Might.mightBe(0)
+      goods <- Might.mightBe(0)
       fib <- Fiber.fork(controllable(slot))
-      onBad = (_) => Be.changeDrop((c) => c + 1, bads)
-      onGood = (_) => Be.changeDrop((c) => c + 1, goods)
+      onBad = (_) => Might.changeDrop((c) => c + 1, bads)
+      onGood = (_) => Might.changeDrop((c) => c + 1, goods)
       _ <- MC.fulfillM(onBad, onGood, Fiber.join(fib))
       _ <- failWith(slot, Failure.Failure("t", "c", "m"))
       _ <- MC.fulfillM(onBad, onGood, Fiber.join(fib))
-      b <- Be.grab(bads)
-      g <- Be.grab(goods)
+      b <- Might.grab(bads)
+      g <- Might.grab(goods)
       return Might.mighty(#[b, g])
     },
   ),
@@ -149,24 +150,24 @@ Study.report(
 Study.report(
   (_) => Might.run(
     do {
-      slot <- Be.might(Nothing)
-      cancelled <- Be.might(0)
-      kept <- Be.might(0)
+      slot <- Might.mightBe(Nothing)
+      cancelled <- Might.mightBe(0)
+      kept <- Might.mightBe(0)
       fib <- Fiber.fork(controllable(slot))
       cancelJoin <- MC.fulfillM(
         (_) => Might.mighty({}),
-        (_) => Be.changeDrop((c) => c + 1, cancelled),
+        (_) => Might.changeDrop((c) => c + 1, cancelled),
         Fiber.join(fib),
       )
       _ <- MC.fulfillM(
         (_) => Might.mighty({}),
-        (_) => Be.changeDrop((c) => c + 1, kept),
+        (_) => Might.changeDrop((c) => c + 1, kept),
         Fiber.join(fib),
       )
       _ <- cancelJoin
       _ <- succeedWith(slot, 1)
-      c <- Be.grab(cancelled)
-      k <- Be.grab(kept)
+      c <- Might.grab(cancelled)
+      k <- Might.grab(kept)
       return Might.mighty(#[c, k])
     },
   ),
@@ -174,24 +175,24 @@ Study.report(
   [#[0, #[0, 1]]],
 )
 // /*
-count = (b) => Be.changeDrop((c) => c + 1, b)
+count = (b) => Might.changeDrop((c) => c + 1, b)
 // these following functions should be retested with `Whim.bracketWithCancel` once we have that loading reliably
 
 bracketedCancelDuringUse = (fn, _) => Might.run(
   do {
-    slot <- Be.might(Nothing)
-    released <- Be.might(0)
-    delivered <- Be.might(0)
+    slot <- Might.mightBe(Nothing)
+    released <- Might.mightBe(0)
+    delivered <- Might.mightBe(0)
     cancel <- MC.fulfillM(
       (_) => count(delivered),
       (_) => count(delivered),
       fn((_) => MC.fromMight(count(released)), (_) => controllable(slot), Whim.good(1)),
     )
     _ <- cancel
-    r1 <- Be.grab(released)
+    r1 <- Might.grab(released)
     _ <- succeedWith(slot, 0)
-    r2 <- Be.grab(released)
-    d <- Be.grab(delivered)
+    r2 <- Might.grab(released)
+    d <- Might.grab(delivered)
     return Might.mighty(#[r1, r2, d])
   },
 )
@@ -202,19 +203,19 @@ Study.report(
 )
 bracketedCancelDuringAcquire = (fn, _) => Might.run(
   do {
-    slot <- Be.might(Nothing)
-    released <- Be.might(0)
-    delivered <- Be.might(0)
+    slot <- Might.mightBe(Nothing)
+    released <- Might.mightBe(0)
+    delivered <- Might.mightBe(0)
     cancel <- MC.fulfillM(
       (_) => count(delivered),
       (_) => count(delivered),
       fn((_) => MC.fromMight(count(released)), (_) => Whim.good(0), controllable(slot)),
     )
     _ <- cancel
-    r1 <- Be.grab(released)
+    r1 <- Might.grab(released)
     _ <- succeedWith(slot, 5)
-    r2 <- Be.grab(released)
-    d <- Be.grab(delivered)
+    r2 <- Might.grab(released)
+    d <- Might.grab(delivered)
     return Might.mighty(#[r1, r2, d])
   },
 )
@@ -225,14 +226,14 @@ Study.report(
 )
 bracketedCancelAfterCompletion = (fn, _) => Might.run(
   do {
-    released <- Be.might(0)
+    released <- Might.mightBe(0)
     cancel <- MC.fulfillM(
       (_) => Might.mighty({}),
       (_) => Might.mighty({}),
       fn((_) => MC.fromMight(count(released)), (_) => Whim.good(1), Whim.good(2)),
     )
     _ <- cancel
-    return Be.grab(released)
+    return Might.grab(released)
   },
 )
 Study.report(
