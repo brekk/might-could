@@ -2,7 +2,7 @@
 import type { Either } from "Either"
 
 import type { Might } from "might"
-import type { Baton } from "might/Baton"
+import type { Be } from "might/Be"
 import type { Whim } from "whim"
 // placeholder
 import type {
@@ -13,7 +13,7 @@ import { Left, Right } from "Either"
 import Wish from "Wish"
 
 import Might from "might"
-import Baton from "might/Baton"
+import Be from "might/Be"
 import { Whim } from "whim"
 import { Failure } from "whim/Failure"
 
@@ -27,16 +27,16 @@ alias FiberState a = {
   outcome :: Outcome a,
   waiters :: List (Outcome a -> Might {}),
 }
-export type Fiber a = Fiber(Baton (FiberState a))
+export type Fiber a = Fiber(Be (FiberState a))
 killedFailure :: Failure
 killedFailure = Failure("might-could", "Fiber", "killed")
-settle :: Baton (FiberState a) -> Outcome a -> Might {}
+settle :: Be (FiberState a) -> Outcome a -> Might {}
 settle = (st, out) => do {
-  s <- Baton.grab(st)
+  s <- Be.grab(st)
   return where(s.outcome) {
     Running =>
       do {
-        _ <- Baton.changeDrop((cur) => ({ outcome: out, waiters: [], cancel: cur.cancel }), st)
+        _ <- Be.changeDrop((cur) => ({ outcome: out, waiters: [], cancel: cur.cancel }), st)
         return Might.forEach((w) => w(out), s.waiters)
       }
 
@@ -45,8 +45,8 @@ settle = (st, out) => do {
   }
 }
 // the canceller can arrive after a synchronous completion, so only store it while Running
-storeCancel :: Baton (FiberState a) -> Might {} -> Might {}
-storeCancel = (st, cancel) => Baton.changeDrop(
+storeCancel :: Be (FiberState a) -> Might {} -> Might {}
+storeCancel = (st, cancel) => Be.changeDrop(
   (cur) => where(cur.outcome) {
     Running =>
       ({ outcome: cur.outcome, waiters: cur.waiters, cancel })
@@ -58,7 +58,7 @@ storeCancel = (st, cancel) => Baton.changeDrop(
 )
 fork :: Whim a -> Might (Fiber a)
 export fork = (w) => do {
-  st <- Baton.might({ outcome: Running, waiters: [], cancel: Might.mighty({}) })
+  st <- Be.might({ outcome: Running, waiters: [], cancel: Might.mighty({}) })
   cancel <- fulfillM((f) => settle(st, Finished(Left(f))), (a) => settle(st, Finished(Right(a))), w)
   _ <- storeCancel(st, cancel)
   return Might.mighty(Fiber(st))
@@ -70,7 +70,7 @@ export join = (fib) => where(fib) {
       Wish.Wish(
         (badCB, goodCB) => {
           // fresh per fulfill, so a cancelled joiner stops listening
-          live = Baton.baton(true)
+          live = Be.the(true)
 
           deliver = where {
             Finished(Left(f)) =>
@@ -88,7 +88,7 @@ export join = (fib) => where(fib) {
 
           waiter = (out) => Might.Might(
             () => {
-              if (Might.run(Baton.grab(live))) {
+              if (Might.run(Be.grab(live))) {
                 deliver(out)
               } else do {
                 return {}
@@ -98,11 +98,11 @@ export join = (fib) => where(fib) {
           )
 
 
-          s = Might.run(Baton.grab(st))
+          s = Might.run(Be.grab(st))
           where(s.outcome) {
             Running =>
               Might.run(
-                Baton.changeDrop(
+                Be.changeDrop(
                   (cur) => (
                     { outcome: cur.outcome, waiters: cur.waiters ++ [waiter], cancel: cur.cancel }
                   ),
@@ -116,7 +116,7 @@ export join = (fib) => where(fib) {
 
           // cancelling a join does not kill the fiber
           return (_) => {
-            Might.run(Baton.changeDrop((_) => false, live))
+            Might.run(Be.changeDrop((_) => false, live))
             return {}
           }
         },
@@ -128,14 +128,11 @@ kill :: Fiber a -> Might {}
 export kill = (fib) => where(fib) {
   Fiber(st) =>
     do {
-      s <- Baton.grab(st)
+      s <- Be.grab(st)
       return where(s.outcome) {
         Running =>
           do {
-            _ <- Baton.changeDrop(
-              (cur) => ({ outcome: Killed, waiters: [], cancel: cur.cancel }),
-              st,
-            )
+            _ <- Be.changeDrop((cur) => ({ outcome: Killed, waiters: [], cancel: cur.cancel }), st)
             _ <- s.cancel
             return Might.forEach((w) => w(Killed), s.waiters)
           }

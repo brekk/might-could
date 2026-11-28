@@ -1,5 +1,5 @@
 import Might from "might"
-import Baton from "might/Baton"
+import Be from "might/Be"
 import Study from "study"
 import Whim from "whim"
 import Failure from "whim/Failure"
@@ -11,11 +11,11 @@ import MC from "@/MightCould"
 Study.report(
   (_) => Might.run(
     do {
-      b <- Baton.might(0)
-      w = MC.fromMight(Baton.changeDrop((n) => n + 1, b))
-      before <- Baton.grab(b)
+      b <- Be.might(0)
+      w = MC.fromMight(Be.changeDrop((n) => n + 1, b))
+      before <- Be.grab(b)
       _ <- MC.fulfillM((_) => Might.mighty({}), (_) => Might.mighty({}), w)
-      after <- Baton.grab(b)
+      after <- Be.grab(b)
       return Might.mighty(#[before, after])
     },
   ),
@@ -25,13 +25,13 @@ Study.report(
 Study.report(
   (_) => Might.run(
     do {
-      b <- Baton.might(0)
+      b <- Be.might(0)
       _ <- MC.fulfillM(
-        (_) => Baton.changeDrop((n) => n + 1, b),
+        (_) => Be.changeDrop((n) => n + 1, b),
         (_) => Might.mighty({}),
         Whim.bad(Failure.Quitter(1)),
       )
-      return Baton.grab(b)
+      return Be.grab(b)
     },
   ),
   "fulfillM routes failures to the bad path",
