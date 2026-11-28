@@ -1,6 +1,6 @@
 {
   "name": "might-could",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "main": "src/MightCould.mad",
   "importAliases": {
     ".": "src"
@@ -9,14 +9,12 @@
     {
       "minVersion": "3.0.4",
       "url": "https://github.com/brekk/whim/archive/refs/tags/v3.0.4.zip",
-      "description": "Wishes without the hassle of the bad path",
-      "name": "whim"
+      "description": "Wishes without the hassle of the bad path"
     },
     {
       "minVersion": "1.1.0",
       "url": "https://github.com/brekk/might/archive/refs/tags/v1.1.0.zip",
-      "description": "effects for madlib",
-      "name": "might"
+      "description": "effects for madlib"
     },
     {
       "minVersion": "1.0.3",
