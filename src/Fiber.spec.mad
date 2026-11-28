@@ -10,7 +10,6 @@ import Study from "study"
 import Whim from "whim"
 import Failure from "whim/Failure"
 
-import Fiber from "@/Fiber"
 import MC from "@/MightCould"
 
 
@@ -20,9 +19,9 @@ Study.report(
   (_) => Might.run(
     do {
       n <- Might.mightBe(0)
-      fib <- Fiber.fork(MC.fromMight(Might.changeDrop((c) => c + 1, n)))
-      _ <- MC.fulfillM((_) => Might.mighty({}), (_) => Might.mighty({}), Fiber.join(fib))
-      _ <- MC.fulfillM((_) => Might.mighty({}), (_) => Might.mighty({}), Fiber.join(fib))
+      fib <- MC.fork(MC.fromMight(Might.changeDrop((c) => c + 1, n)))
+      _ <- MC.fulfillM((_) => Might.mighty({}), (_) => Might.mighty({}), MC.join(fib))
+      _ <- MC.fulfillM((_) => Might.mighty({}), (_) => Might.mighty({}), MC.join(fib))
       return Might.grab(n)
     },
   ),
@@ -43,13 +42,13 @@ Study.report(
           },
         ),
       )
-      fib <- Fiber.fork(never)
-      _ <- Fiber.kill(fib)
-      _ <- Fiber.kill(fib)
+      fib <- MC.fork(never)
+      _ <- MC.kill(fib)
+      _ <- MC.kill(fib)
       _ <- MC.fulfillM(
         (_) => Might.changeDrop((c) => c + 1, failed),
         (_) => Might.mighty({}),
-        Fiber.join(fib),
+        MC.join(fib),
       )
       c <- Might.grab(cancels)
       f <- Might.grab(failed)
@@ -104,17 +103,17 @@ failWith = (slot, f) => Might.Might(
     return {}
   },
 )
-// late join: registered while Running, delivered when the fiber settles
+// late join: registered while Running, delivered when the MC settles
 Study.report(
   (_) => Might.run(
     do {
       slot <- Might.mightBe(Nothing)
       got <- Might.mightBe(0)
-      fib <- Fiber.fork(controllable(slot))
+      fib <- MC.fork(controllable(slot))
       _ <- MC.fulfillM(
         (_) => Might.mighty({}),
         (n) => Might.changeDrop((_) => n, got),
-        Fiber.join(fib),
+        MC.join(fib),
       )
       before <- Might.grab(got)
       _ <- succeedWith(slot, 7)
@@ -132,37 +131,37 @@ Study.report(
       slot <- Might.mightBe(Nothing)
       bads <- Might.mightBe(0)
       goods <- Might.mightBe(0)
-      fib <- Fiber.fork(controllable(slot))
+      fib <- MC.fork(controllable(slot))
       onBad = (_) => Might.changeDrop((c) => c + 1, bads)
       onGood = (_) => Might.changeDrop((c) => c + 1, goods)
-      _ <- MC.fulfillM(onBad, onGood, Fiber.join(fib))
+      _ <- MC.fulfillM(onBad, onGood, MC.join(fib))
       _ <- failWith(slot, Failure.Failure("t", "c", "m"))
-      _ <- MC.fulfillM(onBad, onGood, Fiber.join(fib))
+      _ <- MC.fulfillM(onBad, onGood, MC.join(fib))
       b <- Might.grab(bads)
       g <- Might.grab(goods)
       return Might.mighty(#[b, g])
     },
   ),
-  "join of a failed fiber",
+  "join of a failed MC",
   [#[0, #[2, 0]]],
 )
-// a cancelled joiner is not delivered to, and the fiber still settles for others
+// a cancelled joiner is not delivered to, and the MC still settles for others
 Study.report(
   (_) => Might.run(
     do {
       slot <- Might.mightBe(Nothing)
       cancelled <- Might.mightBe(0)
       kept <- Might.mightBe(0)
-      fib <- Fiber.fork(controllable(slot))
+      fib <- MC.fork(controllable(slot))
       cancelJoin <- MC.fulfillM(
         (_) => Might.mighty({}),
         (_) => Might.changeDrop((c) => c + 1, cancelled),
-        Fiber.join(fib),
+        MC.join(fib),
       )
       _ <- MC.fulfillM(
         (_) => Might.mighty({}),
         (_) => Might.changeDrop((c) => c + 1, kept),
-        Fiber.join(fib),
+        MC.join(fib),
       )
       _ <- cancelJoin
       _ <- succeedWith(slot, 1)
