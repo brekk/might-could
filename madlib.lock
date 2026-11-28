@@ -19,20 +19,20 @@
       "version": "3.0.1",
       "versionHash": "7c857b8da46d34168e42e289ee3c2deb"
     },
-    "https://github.com/brekk/might/archive/refs/tags/v1.0.2.zip": {
-      "buildHash": "2a22122551e0f8f3928a5c16f2d89d76",
+    "https://github.com/brekk/might/archive/refs/tags/v1.1.0.zip": {
+      "buildHash": "eeecd24f12f330b7d13ba17a6edea9e5",
       "dependencies": [
         "https://github.com/brekk/study/archive/refs/tags/v0.2.0.zip"
       ],
       "name": "might",
-      "version": "1.0.2",
-      "versionHash": "8102eddf533beb058ef6a5f78887808d"
+      "version": "1.1.0",
+      "versionHash": "dfcd15b66ea566a1407647ef97d6967e"
     },
     "https://github.com/brekk/party-bus/archive/refs/tags/v1.0.3.zip": {
       "buildHash": "bae94e6f7a222aa8b5c85eda0d054572",
       "dependencies": [
         "https://github.com/brekk/dye/archive/refs/tags/v0.0.12.zip",
-        "https://github.com/brekk/might/archive/refs/tags/v1.0.2.zip",
+        "https://github.com/brekk/might/archive/refs/tags/v1.1.0.zip",
         "https://github.com/brekk/study/archive/refs/tags/v0.2.0.zip",
         "https://github.com/brekk/freitag/archive/refs/tags/v3.0.1.zip"
       ],
@@ -75,9 +75,9 @@
       "version": "3.0.1"
     },
     "might": {
-      "strategy": "latestPatch",
-      "url": "https://github.com/brekk/might/archive/refs/tags/v1.0.2.zip",
-      "version": "1.0.2"
+      "strategy": "exact",
+      "url": "https://github.com/brekk/might/archive/refs/tags/v1.1.0.zip",
+      "version": "1.1.0"
     },
     "study": {
       "strategy": "exact",
