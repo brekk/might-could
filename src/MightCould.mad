@@ -1,9 +1,18 @@
+import type { Either } from "Either"
+
 import type { Might } from "might"
+import type { Be } from "might"
 import type { Whim } from "whim"
 import type { Failure } from "whim/Failure"
 
+import { Left, Right } from "Either"
+import Wish from "Wish"
+
 import Might from "Might"
+import Be from "might"
+import O from "origami"
 import Whim from "whim"
+import { Failure } from "whim/Failure"
 
 
 
@@ -17,18 +26,6 @@ fulfillM :: (Failure -> Meh) -> (a -> Meh) -> Whim a -> Might Meh
 export fulfillM = (badPath, goodPath, w) => Might.Might(
   () => Might(Whim.fulfill((f) => Might.run(badPath(f)), (x) => Might.run(goodPath(x)), w)),
 )
-import type { Either } from "Either"
-
-import type { Be } from "might"
-
-import { Left, Right } from "Either"
-import Wish from "Wish"
-
-import Be from "might/Be"
-import { Failure } from "whim/Failure"
-
-
-
 type Outcome a = Running | Finished(Either Failure a) | Killed
 alias FiberState a = {
   cancel :: Might {},
