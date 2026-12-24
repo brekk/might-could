@@ -19,11 +19,11 @@ hooks = [
   {
     id ="madlib-readme",
     name="madlib readme",
-    entry="pilcrow --input README.md --repo 'brekk/might-could' --auto",
+    entry="pilcrow -i README.md --repo brekk/might-could --auto",
     language="system",
     files = "README\\.md$|madlib\\.json$",
     verbose=true,
-    pass_filenames = false
+    pass_filenames=false
   },
   {
     id ="madlib-test",
