@@ -1,9 +1,18 @@
+import { Just, Nothing } from "Maybe"
+import Test from "Test"
+import Wish from "Wish"
+
 import Might from "might"
+// import {} from "origami/List"
+// import {} from "origami/Maybe"
+import {} from "origami/Traversable/List"
+import {} from "origami/Traversable/Maybe"
 import Study from "study"
 import Whim from "whim"
 import Failure from "whim/Failure"
 
 import MC from "@/MightCould"
+import { foldEach, fork, join, kill } from "@/MightCould"
 
 
 
@@ -35,4 +44,223 @@ Study.report(
   ),
   "fulfillM routes failures to the bad path",
   [#[0, 1]],
+)
+killed = Failure.Failure("might-could", "Fiber", "killed")
+boom = Failure.Failure("might-could", "spec", "boom")
+noCancel = (_) => {
+  return {}
+}
+newBe = (x) => Might.run(Might.mightBe(x))
+read = (ref) => Might.run(Might.grab(ref))
+modify = (f, ref) => Might.run(Might.changeDrop(f, ref))
+// succeeds immediately, logging when it starts
+logged = (log, n) => Whim.Whim(
+  Wish.Wish(
+    (_, good) => {
+      modify((xs) => xs ++ [n], log)
+      good(n)
+      return noCancel
+    },
+  ),
+)
+failing = Whim.Whim(
+  Wish.Wish(
+    (bad, _) => {
+      bad(boom)
+      return noCancel
+    },
+  ),
+)
+// completes only when we call whatever lands in `slot`
+deferred = (slot) => Whim.Whim(
+  Wish.Wish(
+    (_, good) => {
+      modify((_) => good, slot)
+      return noCancel
+    },
+  ),
+)
+// never completes; counts cancellations
+hanging = (cancels) => Whim.Whim(
+  Wish.Wish(
+    (_, _) => (_) => {
+      modify((n) => n + 1, cancels)
+      return {}
+    },
+  ),
+)
+// subscribes now and records the outcome as a String
+watch = (w) => {
+  seen = newBe("pending")
+  _ = Whim.fulfill(
+    (f) => modify((_) => f == killed ? "killed" : "failed", seen),
+    (a) => modify((_) => show(a), seen),
+    w,
+  )
+  return seen
+}
+Test.test(
+  "MC.forkAll starts left to right, MC.joinAll keeps order",
+  () => do {
+    log = newBe([])
+    fibers = Might.run(MC.forkAll([logged(log, 1), logged(log, 2), logged(log, 3)]))
+    result = watch(MC.joinAll(fibers))
+    _ <- Test.assertEquals([1, 2, 3], read(log))
+    return Test.assertEquals(show([1, 2, 3]), read(result))
+  },
+)
+Test.test(
+  "MC.joinAll keeps order when fibers finish in reverse",
+  () => do {
+    a = newBe((_) => {})
+    b = newBe((_) => {})
+    fibers = Might.run(MC.forkAll([deferred(a), deferred(b)]))
+    result = watch(MC.joinAll(fibers))
+    _ <- Test.assertEquals("pending", read(result))
+    read(b)(2)
+    _ <- Test.assertEquals("pending", read(result))
+    read(a)(1)
+    return Test.assertEquals(show([1, 2]), read(result))
+  },
+)
+Test.test(
+  "MC.joinAll fails if a fiber fails",
+  () => do {
+    log = newBe([])
+    fibers = Might.run(MC.forkAll([logged(log, 1), failing]))
+    return Test.assertEquals("failed", read(watch(MC.joinAll(fibers))))
+  },
+)
+Test.test(
+  "MC.forkAll and MC.joinAll accept an empty list",
+  () => do {
+    none = ([] :: List (Whim Integer))
+    fibers = Might.run(MC.forkAll(none))
+    return Test.assertEquals("[]", read(watch(MC.joinAll(fibers))))
+  },
+)
+Test.test(
+  "MC.killAll cancels each running fiber once",
+  () => do {
+    cancels = newBe(0)
+    fibers = Might.run(MC.forkAll([hanging(cancels), hanging(cancels)]))
+    result = watch(MC.joinAll(fibers))
+    Might.run(MC.killAll(fibers))
+    _ <- Test.assertEquals(2, read(cancels))
+    _ <- Test.assertEquals("killed", read(result))
+    Might.run(MC.killAll(fibers))
+    return Test.assertEquals(2, read(cancels))
+  },
+)
+Test.test(
+  "MC.killAll leaves finished fibers alone",
+  () => do {
+    log = newBe([])
+    fibers = Might.run(MC.forkAll([logged(log, 1), logged(log, 2)]))
+    Might.run(MC.killAll(fibers))
+    return Test.assertEquals(show([1, 2]), read(watch(MC.joinAll(fibers))))
+  },
+)
+// fails only when we call whatever lands in `slot`
+deferredFail = (slot) => Whim(
+  Wish.Wish(
+    (bad, _) => {
+      modify((_) => bad, slot)
+      return noCancel
+    },
+  ),
+)
+Test.test(
+  "join on a Running fiber delivers a later success to every joiner",
+  () => do {
+    slot = newBe((_) => {})
+    fib = Might.run(fork(deferred(slot)))
+    first = watch(join(fib))
+    second = watch(join(fib))
+    _ <- Test.assertEquals("pending", read(first))
+    _ <- Test.assertEquals("pending", read(second))
+    read(slot)(42)
+    _ <- Test.assertEquals("42", read(first))
+    return Test.assertEquals("42", read(second))
+  },
+)
+Test.test(
+  "join on a Running fiber delivers a later failure",
+  () => do {
+    slot = newBe((_) => {})
+    fib = Might.run(fork(deferredFail(slot)))
+    result = watch(join(fib))
+    _ <- Test.assertEquals("pending", read(result))
+    read(slot)(boom)
+    return Test.assertEquals("failed", read(result))
+  },
+)
+Test.test(
+  "join on a Running fiber reports a later kill",
+  () => do {
+    cancels = newBe(0)
+    fib = Might.run(fork(hanging(cancels)))
+    result = watch(join(fib))
+    _ <- Test.assertEquals("pending", read(result))
+    Might.run(kill(fib))
+    _ <- Test.assertEquals("killed", read(result))
+    return Test.assertEquals(1, read(cancels))
+  },
+)
+Test.test(
+  "cancelling a join silences only that joiner",
+  () => do {
+    slot = newBe((_) => {})
+    fib = Might.run(fork(deferred(slot)))
+    seen = newBe("pending")
+    cancelJoin = Whim.fulfill(
+      (_) => modify((_) => "failed", seen),
+      (a) => modify((_) => show(a), seen),
+      join(fib),
+    )
+    other = watch(join(fib))
+    cancelJoin({})
+    read(slot)(7)
+    _ <- Test.assertEquals("pending", read(seen))
+    return Test.assertEquals("7", read(other))
+  },
+)
+record = (log, x) => Might.changeDrop((xs) => xs ++ [x], log)
+Test.test(
+  "foldEach visits a List left to right",
+  () => do {
+    log = newBe([])
+    Might.run(foldEach(record(log), [1, 2, 3]))
+    return Test.assertEquals([1, 2, 3], read(log))
+  },
+)
+Test.test(
+  "foldEach does nothing until run",
+  () => do {
+    log = newBe([])
+    action = foldEach(record(log), [1])
+    _ <- Test.assertEquals([], read(log))
+    Might.run(action)
+    return Test.assertEquals([1], read(log))
+  },
+)
+Test.test(
+  "foldEach works on Maybe",
+  () => do {
+    log = newBe([])
+    Might.run(foldEach(record(log), Nothing))
+    _ <- Test.assertEquals([], read(log))
+    Might.run(foldEach(record(log), Just(5)))
+    return Test.assertEquals([5], read(log))
+  },
+)
+Test.test(
+  "foldEach handles a long List",
+  () => do {
+    items = newBe([])
+    count = newBe(0)
+    Might.run(Might.for(0, 100000, (i) => Might.changeDrop((xs) => [i, ...xs], items)))
+    Might.run(foldEach((_) => Might.changeDrop((n) => n + 1, count), read(items)))
+    return Test.assertEquals(100000, read(count))
+  },
 )
