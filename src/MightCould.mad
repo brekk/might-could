@@ -10,7 +10,7 @@ import Wish from "Wish"
 
 import Might from "Might"
 import Be from "might"
-import O from "origami"
+import {} from "origami/Traversable"
 import Whim from "whim"
 import { Failure } from "whim/Failure"
 
@@ -150,3 +150,9 @@ export kill = (fib) => where(fib) {
       }
     }
 }
+// traversable might!
+export joinAll = traverse(join)
+export forkAll = traverse(fork)
+export killAll = Might.forEach(kill)
+foldEach :: Foldable f => (a -> Meh) -> f a -> Meh
+export foldEach = (fn, xs) => Might.forEach(fn, foldRight((x, acc) => [x, ...acc], [], xs))
