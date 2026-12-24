@@ -1,38 +1,30 @@
 {
-  "buildHash": "8df9e8bbde02dd7f829c2236086fee6c",
+  "buildHash": "6028dc19f1688d5d3a9644c436a4dff2",
   "jsApi": {
-    "apiInstances": [],
     "apiAliases": {},
+    "apiInstances": [],
     "apiInterfaces": {},
     "apiNames": {
-      "kill": "Fiber a -> Might {}",
-      "fromMight": "Might a -> Whim a",
-      "fulfillM": "(Failure -> Might {}) -> (a -> Might {}) -> Whim a -> Might (Might {})",
-      "join": "Fiber a -> Whim a",
-      "fork": "Whim a -> Might (Fiber a)"
+       "fork": "Whim a -> Might (Fiber a)",
+       "fromMight": "Might a -> Whim a",
+       "fulfillM": "(Failure -> Might {}) -> (a -> Might {}) -> Whim a -> Might (Might {})",
+       "join": "Fiber a -> Whim a",
+       "kill": "Fiber a -> Might {}"
     },
-    "apiTypes": {
-      "Fiber a": [
-        "Fiber (Be (FiberState a))"
-      ]
-    }
+    "apiTypes": {"Fiber a": ["Fiber (Be (FiberState a))"]}
   },
   "llvmApi": {
-    "apiInstances": [],
     "apiAliases": {},
+    "apiInstances": [],
     "apiInterfaces": {},
     "apiNames": {
-      "kill": "Fiber a -> Might {}",
-      "fromMight": "Might a -> Whim a",
-      "fulfillM": "(Failure -> Might {}) -> (a -> Might {}) -> Whim a -> Might (Might {})",
-      "join": "Fiber a -> Whim a",
-      "fork": "Whim a -> Might (Fiber a)"
+       "fork": "Whim a -> Might (Fiber a)",
+       "fromMight": "Might a -> Whim a",
+       "fulfillM": "(Failure -> Might {}) -> (a -> Might {}) -> Whim a -> Might (Might {})",
+       "join": "Fiber a -> Whim a",
+       "kill": "Fiber a -> Might {}"
     },
-    "apiTypes": {
-      "Fiber a": [
-        "Fiber (Be (FiberState a))"
-      ]
-    }
+    "apiTypes": {"Fiber a": ["Fiber (Be (FiberState a))"]}
   },
-  "versionHash": "e5d18b4e2c1dc1975775ee385ab41c85"
+  "versionHash": "7663d0c47292d3c50eb71d008ed8a340"
 }
