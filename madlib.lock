@@ -28,14 +28,14 @@
       "version": "1.1.1",
       "versionHash": "fb4e5c41485d2f56bf4b355240a1a7f8"
     },
-    "https://github.com/brekk/origami/archive/refs/tags/v0.0.4.zip": {
-      "buildHash": "4dcd3547b2a01a47805486c7b914daba",
+    "https://github.com/brekk/origami/archive/refs/tags/v0.1.0.zip": {
+      "buildHash": "a831c1e186d7162c8ad49ab3228aa31f",
       "dependencies": [
         "https://github.com/brekk/study/archive/refs/tags/v0.2.2.zip"
       ],
       "name": "origami",
-      "version": "0.0.4",
-      "versionHash": "7417b617700b295682ee25ac611b0db6"
+      "version": "0.1.0",
+      "versionHash": "e5d18b4e2c1dc1975775ee385ab41c85"
     },
     "https://github.com/brekk/party-bus/archive/refs/tags/v1.0.7.zip": {
       "buildHash": "de46bc81d2d23975fa20aae7c003ded0",

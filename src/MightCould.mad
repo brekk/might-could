@@ -5,12 +5,13 @@ import type { Be } from "might"
 import type { Whim } from "whim"
 import type { Failure } from "whim/Failure"
 
+import {} from "Applicative"
 import { Left, Right } from "Either"
 import Wish from "Wish"
 
 import Might from "Might"
-import Be from "might"
-import {} from "origami/Traversable"
+import {} from "origami"
+import {} from "origami/List"
 import Whim from "whim"
 import { Failure } from "whim/Failure"
 
@@ -153,6 +154,7 @@ export kill = (fib) => where(fib) {
 // traversable might!
 export joinAll = traverse(join)
 export forkAll = traverse(fork)
+killAll :: List (Fiber a) -> Might {}
 export killAll = Might.forEach(kill)
 foldEach :: Foldable f => (a -> Meh) -> f a -> Meh
 export foldEach = (fn, xs) => Might.forEach(fn, foldRight((x, acc) => [x, ...acc], [], xs))
