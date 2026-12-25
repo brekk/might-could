@@ -1,15 +1,19 @@
 {
-  "buildHash": "6028dc19f1688d5d3a9644c436a4dff2",
+  "buildHash": "d74cd128b984c6622cf0a893bf0b1ada",
   "jsApi": {
     "apiAliases": {},
     "apiInstances": [],
     "apiInterfaces": {},
     "apiNames": {
+       "foldEach": "Foldable m => (a -> Might {}) -> m a -> Might {}",
        "fork": "Whim a -> Might (Fiber a)",
+       "forkAll": "Traversable Might m => m (Whim a) -> Might (m (Fiber a))",
        "fromMight": "Might a -> Whim a",
        "fulfillM": "(Failure -> Might {}) -> (a -> Might {}) -> Whim a -> Might (Might {})",
        "join": "Fiber a -> Whim a",
-       "kill": "Fiber a -> Might {}"
+       "joinAll": "Traversable Whim m => m (Fiber a) -> Whim (m a)",
+       "kill": "Fiber a -> Might {}",
+       "killAll": "List (Fiber a) -> Might {}"
     },
     "apiTypes": {"Fiber a": ["Fiber (Be (FiberState a))"]}
   },
@@ -18,13 +22,17 @@
     "apiInstances": [],
     "apiInterfaces": {},
     "apiNames": {
+       "foldEach": "Foldable m => (a -> Might {}) -> m a -> Might {}",
        "fork": "Whim a -> Might (Fiber a)",
+       "forkAll": "Traversable Might m => m (Whim a) -> Might (m (Fiber a))",
        "fromMight": "Might a -> Whim a",
        "fulfillM": "(Failure -> Might {}) -> (a -> Might {}) -> Whim a -> Might (Might {})",
        "join": "Fiber a -> Whim a",
-       "kill": "Fiber a -> Might {}"
+       "joinAll": "Traversable Whim m => m (Fiber a) -> Whim (m a)",
+       "kill": "Fiber a -> Might {}",
+       "killAll": "List (Fiber a) -> Might {}"
     },
     "apiTypes": {"Fiber a": ["Fiber (Be (FiberState a))"]}
   },
-  "versionHash": "7663d0c47292d3c50eb71d008ed8a340"
+  "versionHash": "96a5d0f2a178420f4134741cf92b684c"
 }

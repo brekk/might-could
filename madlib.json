@@ -1,6 +1,6 @@
 {
   "name": "might-could",
-  "version": "0.1.1",
+  "version": "0.2.1",
   "main": "src/MightCould.mad",
   "importAliases": {
     ".": "src"
@@ -8,18 +8,18 @@
   "dependencies": [
     {
       "description": "Wishes without the hassle of the bad path",
-      "url": "https://github.com/brekk/whim/archive/refs/tags/v3.0.4.zip",
-      "minVersion": "3.0.4"
+      "url": "https://github.com/brekk/whim/archive/refs/tags/v3.0.5.zip",
+      "minVersion": "3.0.5"
     },
     {
       "description": "effects for madlib",
-      "url": "https://github.com/brekk/might/archive/refs/tags/v1.1.1.zip",
-      "minVersion": "1.1.1"
+      "url": "https://github.com/brekk/might/archive/refs/tags/v1.1.2.zip",
+      "minVersion": "1.1.2"
     },
     {
       "description": "PartyBus",
-      "url": "https://github.com/brekk/party-bus/archive/refs/tags/v1.0.7.zip",
-      "minVersion": "1.0.7"
+      "url": "https://github.com/brekk/party-bus/archive/refs/tags/v1.0.8.zip",
+      "minVersion": "1.0.8"
     },
     {
       "description": "Study",
@@ -28,8 +28,8 @@
     },
     {
       "description": "origami",
-      "url": "https://github.com/brekk/origami/archive/refs/tags/v0.1.0.zip",
-      "minVersion": "0.1.0"
+      "url": "https://github.com/brekk/origami/archive/refs/tags/v0.1.1.zip",
+      "minVersion": "0.1.1"
     }
   ]
 }
